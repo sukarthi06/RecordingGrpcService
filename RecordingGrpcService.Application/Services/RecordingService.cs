@@ -1,14 +1,18 @@
 ﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using RecordingGrpcService.Application.Models;
 using RecordingGrpcService.Application.RepoServices;
 using RecordingGrpcService.Domain.Entities;
 using RecordingGrpcService.Domain.ValueObjects;
 using RecordingGrpcService.Infrastructure.Interfaces;
+using RecordingGrpcService.Infrastructure.Options;
 
 namespace RecordingGrpcService.Application.Services;
 
 public class RecordingService(
     ILogger<RecordingService> logger,
-    IRecordingRepo recordingRepo) : IRecordingService
+    IRecordingRepo recordingRepo,
+    IOptions<RecordingListOptions> listOptions) : IRecordingService
 {
     public async Task<RecordingMetadata> GetRecordingMetadataAsync(RecordingId recordingId, CancellationToken cancellationToken)
     {
@@ -66,5 +70,17 @@ public class RecordingService(
     public async Task<bool> IsDiarizedAsync(RecordingId recordingId, CancellationToken cancellationToken)
     {
         return await recordingRepo.IsDiarizedAsync(recordingId, cancellationToken);
+    }
+
+    public async Task<RecordingListResult> ListRecordingsByUserAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var max = listOptions.Value.MaxResults;
+        var rows = await recordingRepo.ListRecordingsByUserAsync(userId, max + 1, cancellationToken);
+
+        var isTruncated = rows.Count > max;
+        if (isTruncated)
+            logger.LogInformation("Recording list for User:{UserId} truncated at {Max}", userId, max);
+
+        return new RecordingListResult(isTruncated ? rows.Take(max).ToList() : rows, isTruncated);
     }
 }

@@ -21,4 +21,9 @@ public abstract class MapperBase
             throw new ArgumentException($"'{id}' is not a valid id.", nameof(id));
         return guid;
     }
+    protected Guid? MapOptionalGuid(string id) =>
+    Guid.TryParse(id, out var guid) ? guid : null;
+
+    protected string MapOptionalGuid(Guid? id) =>
+        id?.ToString() ?? string.Empty;
 }

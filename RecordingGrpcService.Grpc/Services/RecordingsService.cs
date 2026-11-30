@@ -89,4 +89,16 @@ public class RecordingsService(
         return new UpdateDiarizationPathResponse { IsSuccess = response };
     }
 
+    public override async Task<ListRecordingsByUserResponse> ListRecordingsByUser(
+        ListRecordingsByUserRequest request, ServerCallContext context)
+    {
+        if (!Guid.TryParse(request.UserId, out var userId) || userId == Guid.Empty)
+            throw new RpcException(new Status(StatusCode.InvalidArgument, "A valid user_id is required."));
+
+        var result = await recordingService.ListRecordingsByUserAsync(userId, context.CancellationToken);
+
+        var response = new ListRecordingsByUserResponse { IsTruncated = result.IsTruncated };
+        response.Recordings.AddRange(result.Recordings.Select(r => mapper.ToDto(r)));
+        return response;
+    }
 }

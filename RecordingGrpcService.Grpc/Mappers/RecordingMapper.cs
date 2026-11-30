@@ -1,9 +1,10 @@
-﻿using Riok.Mapperly.Abstractions;
-using RecordingGrpcService.Domain.Entities;
+﻿using RecordingGrpcService.Domain.Entities;
 using RecordingGrpcService.Domain.ValueObjects;
 using RecordingGrpcService.Grpc.Protos;
-using ProtoRecordingStatus = RecordingGrpcService.Grpc.Protos.RecordingStatus;
+using RecordingGrpcService.Infrastructure.Models;
+using Riok.Mapperly.Abstractions;
 using DomainRecordingStatus = RecordingGrpcService.Domain.Enums.RecordingStatus;
+using ProtoRecordingStatus = RecordingGrpcService.Grpc.Protos.RecordingStatus;
 
 namespace RecordingGrpcService.Grpc.Mappers;
 
@@ -27,6 +28,9 @@ public partial class RecordingMapper : MapperBase
     [MapperIgnoreSource(nameof(RecordingSession.RecordStatus))]
     public partial RecordingSessionDto ToDto(RecordingSession entity);
 
+    // ---- RecordingSummary (list) ----
+    public partial RecordingSummaryDto ToDto(RecordingSummary summary);
+
     // ---- RecordingMetadata (matches by property name/type, no custom code needed) ----
     public partial RecordingMetadata ToDomain(RecordingMetadataDto dto);
     public partial RecordingMetadataDto ToDto(RecordingMetadata metadata);
@@ -41,8 +45,10 @@ public partial class RecordingMapper : MapperBase
         ProtoRecordingStatus.Started => DomainRecordingStatus.Started,
         ProtoRecordingStatus.Recording => DomainRecordingStatus.Recording,
         ProtoRecordingStatus.Completed => DomainRecordingStatus.Completed,
+        ProtoRecordingStatus.Incomplete => DomainRecordingStatus.Incomplete,
         ProtoRecordingStatus.Failed => DomainRecordingStatus.Failed,
         _ => throw new ArgumentOutOfRangeException(nameof(status), status, "Unknown or unspecified recording status")
+        
     };
 
     private ProtoRecordingStatus MapStatus(DomainRecordingStatus status) => status switch
@@ -51,6 +57,7 @@ public partial class RecordingMapper : MapperBase
         DomainRecordingStatus.Recording => ProtoRecordingStatus.Recording,
         DomainRecordingStatus.Completed => ProtoRecordingStatus.Completed,
         DomainRecordingStatus.Failed => ProtoRecordingStatus.Failed,
-        _ => throw new ArgumentOutOfRangeException(nameof(status), status, "Unknown recording status")
+        DomainRecordingStatus.Incomplete => ProtoRecordingStatus.Incomplete,
+        _ => throw new ArgumentOutOfRangeException(nameof(status), status, "Unknown recording status")        
     };
 }

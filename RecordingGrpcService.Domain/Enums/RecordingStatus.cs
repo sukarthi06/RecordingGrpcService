@@ -5,5 +5,6 @@ public enum RecordingStatus
     Started,
     Recording,
     Completed,
-    Failed
+    Failed,
+    Incomplete
 }

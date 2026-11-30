@@ -7,6 +7,7 @@ namespace RecordingGrpcService.Domain.Entities;
 public class RecordingSession : Entity
 {
     public RecordingId RecordingId { get; set; } = RecordingId.Of(Guid.NewGuid());
+    public Guid? UserId { get; set; }
     public RecordingStatus Status { get; set; } = RecordingStatus.Started;
     public DateTime StartedAt { get; set; } = DateTime.UtcNow;
     public DateTime? StoppedAt { get; set; }

@@ -19,6 +19,8 @@ public sealed class RecordingSessionConfiguration
                 id => id.Value,
                 value => RecordingId.Of(value));
 
+        builder.Property(x => x.UserId);
+
         builder.Property(x => x.Status)
             .HasConversion<int>();
 

@@ -4,6 +4,7 @@ using RecordingGrpcService.Domain.Entities;
 using RecordingGrpcService.Domain.Enums;
 using RecordingGrpcService.Domain.ValueObjects;
 using RecordingGrpcService.Infrastructure.Interfaces;
+using RecordingGrpcService.Infrastructure.Models;
 using System.Diagnostics;
 
 namespace RecordingGrpcService.Infrastructure.Services;
@@ -218,6 +219,21 @@ public class RecordingRepo(
         return await dbContext.RecordingSessions
         .AsNoTracking()
         .AnyAsync(rs => rs.RecordingId == recordingId && !string.IsNullOrEmpty(rs.DiarizationPath), cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<RecordingSummary>> ListRecordingsByUserAsync(
+        Guid userId, int take, CancellationToken cancellationToken)
+    {
+        using var activity = ActivitySource.StartActivity(nameof(ListRecordingsByUserAsync));
+
+        return await dbContext.RecordingSessions
+            .Where(rs => rs.UserId == userId && rs.RecordStatus == 1)
+            .OrderByDescending(rs => rs.StartedAt)
+            .Take(take)
+            .Select(rs => new RecordingSummary(
+                rs.RecordingId, rs.StartedAt, rs.StoppedAt,
+                rs.StoragePath, rs.WavPath, rs.TranscriptPath, rs.DiarizationPath))
+            .ToListAsync(cancellationToken);
     }
 }
 

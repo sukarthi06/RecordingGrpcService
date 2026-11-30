@@ -55,6 +55,8 @@ public static class DependencyInjection
 
         #endregion
 
+        services.Configure<RecordingListOptions>(configuration.GetSection(RecordingListOptions.SectionName));
+
         return services;
     }
 

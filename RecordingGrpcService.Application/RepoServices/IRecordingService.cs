@@ -1,4 +1,5 @@
-﻿using RecordingGrpcService.Domain.Entities;
+﻿using RecordingGrpcService.Application.Models;
+using RecordingGrpcService.Domain.Entities;
 using RecordingGrpcService.Domain.ValueObjects;
 
 namespace RecordingGrpcService.Application.RepoServices;
@@ -16,4 +17,5 @@ public interface IRecordingService
     Task<bool> UpdateDiarizationPathAsync(RecordingId recordingId, string diarizationPath, CancellationToken cancellationToken);
     Task<RecordingMetadata> GetRecordingMetadataAsync(RecordingId recordingId, CancellationToken cancellationToken);
     Task<bool> IsDiarizedAsync(RecordingId recordingId, CancellationToken cancellationToken);
+    Task<RecordingListResult> ListRecordingsByUserAsync(Guid userId, CancellationToken cancellationToken);
 }
