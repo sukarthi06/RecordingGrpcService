@@ -11,6 +11,7 @@ public static class DependencyInjection
         services.AddScoped<IRecordingService, RecordingService>();
         services.AddScoped<IRecordingChunkService, RecordingChunkService>();
         services.AddScoped<IRecordingDiarizationService, RecordingDiarizationService>();
+        services.AddScoped<IRecordingAudioService, RecordingAudioService>();
 
         return services;
     }

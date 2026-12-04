@@ -1,7 +1,8 @@
-﻿using System.Text.Json;
+﻿using Azure;
 using Azure.Storage.Blobs;
 using Microsoft.Extensions.Logging;
 using RecordingGrpcService.Infrastructure.Interfaces;
+using System.Text.Json;
 
 namespace RecordingGrpcService.Infrastructure.Services;
 
@@ -40,6 +41,25 @@ public sealed class AzureBlobObjectStorage(
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             logger.LogError(ex, "Failed to download blob {Container}/{Path}", container, path);
+            return null;
+        }
+    }
+
+    public async Task<Stream?> OpenReadStreamAsync(
+        string container, string path, CancellationToken cancellationToken)
+    {
+        var blobClient = blobServiceClient
+            .GetBlobContainerClient(container)
+            .GetBlobClient(path);
+
+        try
+        {
+            // Downloads in blocks as the stream is read, not the whole file at once.
+            return await blobClient.OpenReadAsync(cancellationToken: cancellationToken);
+        }
+        catch (RequestFailedException ex) when (ex.Status == 404)
+        {
+            logger.LogWarning("Blob not found. Container: {Container}, Path: {Path}", container, path);
             return null;
         }
     }

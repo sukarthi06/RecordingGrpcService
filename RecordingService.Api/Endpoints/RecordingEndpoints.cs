@@ -8,7 +8,7 @@ using RecordingService.Api.Validation;
 namespace RecordingService.Api.Endpoints;
 
 public static class RecordingEndpoints
-{
+{    
     public static IEndpointRouteBuilder MapRecordingEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/recordings").WithTags("Recordings");

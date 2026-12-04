@@ -17,6 +17,13 @@ if (!builder.Environment.IsEnvironment("Local"))
 }
 
 builder.Services.AddApplication();
+await builder.AddBlobDataProtectionAsync();
+
+builder.Services.AddOptions<AudioAccessOptions>()
+    .Bind(builder.Configuration.GetSection(AudioAccessOptions.SectionName))
+    .Validate(o => o.CookieLifetimeMinutes > 0, "AudioAccess:CookieLifetimeMinutes must be greater than 0.")
+    .ValidateOnStart();
+builder.Services.AddSingleton<AudioAccessProtector>();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
@@ -38,5 +45,6 @@ app.MapDefaultEndpoints();
 
 app.MapGet("/", () => "RecordingService.Api is running.");
 app.MapRecordingEndpoints();
+app.MapRecordingAudioEndpoints();
 
 app.Run();
