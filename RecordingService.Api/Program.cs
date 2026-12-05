@@ -1,6 +1,7 @@
 using FluentValidation;
 using RecordingGrpcService.Application;
 using RecordingGrpcService.Infrastructure;
+using RecordingGrpcService.Infrastructure.Extensions;
 using RecordingService.Api.Endpoints;
 using RecordingService.Api.Security;
 
@@ -46,5 +47,8 @@ app.MapDefaultEndpoints();
 app.MapGet("/", () => "RecordingService.Api is running.");
 app.MapRecordingEndpoints();
 app.MapRecordingAudioEndpoints();
+
+// Runs before the app starts accepting requests.
+await app.Services.WarmUpDatabaseAsync();
 
 app.Run();
