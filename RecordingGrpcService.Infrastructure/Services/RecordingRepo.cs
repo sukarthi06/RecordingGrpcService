@@ -227,7 +227,8 @@ public class RecordingRepo(
         using var activity = ActivitySource.StartActivity(nameof(ListRecordingsByUserAsync));
 
         return await dbContext.RecordingSessions
-            .Where(rs => rs.UserId == userId && rs.RecordStatus == 1)
+            .Where(rs => rs.UserId == userId && rs.RecordStatus == 1
+                && rs.Status == RecordingStatus.Completed)
             .OrderByDescending(rs => rs.StartedAt)
             .Take(take)
             .Select(rs => new RecordingSummary(
