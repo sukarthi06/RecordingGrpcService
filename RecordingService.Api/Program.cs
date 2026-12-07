@@ -10,6 +10,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddGatewayKeyVault();
 builder.AddServiceDefaults();
 
+if (builder.Environment.IsEnvironment("Local"))
+{
+    builder.Configuration.AddUserSecrets<Program>(optional: true);
+    builder.Configuration.AddEnvironmentVariables();
+}
+
 builder.Host.AddHostInfrastructure(builder.Configuration);
 await builder.Services.AddInfrastructure(builder.Configuration);
 if (!builder.Environment.IsEnvironment("Local"))
