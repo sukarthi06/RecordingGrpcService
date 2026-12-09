@@ -1,13 +1,16 @@
 ﻿using Azure;
 using Azure.Storage.Blobs;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using RecordingGrpcService.Infrastructure.Interfaces;
+using RecordingGrpcService.Infrastructure.Options;
 using System.Text.Json;
 
 namespace RecordingGrpcService.Infrastructure.Services;
 
 public sealed class AzureBlobObjectStorage(
     BlobServiceClient blobServiceClient,
+    [FromKeyedServices(BlobEncryptionOptions.PhiClientKey)] BlobServiceClient phiBlobServiceClient,
     ILogger<AzureBlobObjectStorage> logger) : IBlobObjectStorage
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -18,7 +21,7 @@ public sealed class AzureBlobObjectStorage(
 
     public async Task<T?> DownloadJsonAsync<T>(string container, string path, CancellationToken cancellationToken) where T : class
     {
-        var blobClient = blobServiceClient
+        var blobClient = phiBlobServiceClient
             .GetBlobContainerClient(container)
             .GetBlobClient(path);
 
