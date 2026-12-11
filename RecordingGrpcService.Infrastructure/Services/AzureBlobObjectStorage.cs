@@ -9,7 +9,6 @@ using System.Text.Json;
 namespace RecordingGrpcService.Infrastructure.Services;
 
 public sealed class AzureBlobObjectStorage(
-    BlobServiceClient blobServiceClient,
     [FromKeyedServices(BlobEncryptionOptions.PhiClientKey)] BlobServiceClient phiBlobServiceClient,
     ILogger<AzureBlobObjectStorage> logger) : IBlobObjectStorage
 {
@@ -49,16 +48,25 @@ public sealed class AzureBlobObjectStorage(
     }
 
     public async Task<Stream?> OpenReadStreamAsync(
-        string container, string path, CancellationToken cancellationToken)
+    string container, string path, CancellationToken cancellationToken)
     {
-        var blobClient = blobServiceClient
+        // PHI client decrypts client-side encrypted WAVs; plain WAVs written earlier still read normally.
+        var blobClient = phiBlobServiceClient
             .GetBlobContainerClient(container)
             .GetBlobClient(path);
 
         try
         {
+            var properties = await blobClient.GetPropertiesAsync(cancellationToken: cancellationToken);
+
+            // Work out the plaintext length before opening the stream, so a failure here leaves nothing to dispose.
+            var plaintextLength = DecryptedLengthStream.GetPlaintextLength(properties.Value);
+
             // Downloads in blocks as the stream is read, not the whole file at once.
-            return await blobClient.OpenReadAsync(cancellationToken: cancellationToken);
+            var stream = await blobClient.OpenReadAsync(cancellationToken: cancellationToken);
+
+            // Report the plaintext length so HTTP range responses (audio seeking) stay correct.
+            return new DecryptedLengthStream(stream, plaintextLength);
         }
         catch (RequestFailedException ex) when (ex.Status == 404)
         {
